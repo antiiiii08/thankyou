@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kartu Ucapan Digital untuk Wali Kelas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;600&family=Lora:wght@400;500&family=Great+Vibes&display=swap" rel="stylesheet">
+    <style>
+        body {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Lora', serif;
+            background: linear-gradient(135deg, #FDF5E6 0%, #F0F8FF 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        /* Tampilan Sampul */
+        .cover-container {
+            text-align: center;
+            opacity: 1;
+            transition: all 0.8s ease-in-out;
+        }
+
+        .cover-container.hidden {
+            opacity: 0;
+            transform: scale(0.8);
+            pointer-events: none;
+        }
+
+        .envelope {
+            width: 300px;
+            height: 200px;
+            margin: 0 auto 30px;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .envelope:hover {
+            transform: scale(1.05);
+        }
+
+        .envelope-body {
+            width: 100%;
+            height: 140px;
+            background: linear-gradient(145deg, #ffffff, #f8f8f8);
+            border: 2px solid #d4af37;
+            border-radius: 8px;
+            position: relative;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .envelope-flap {
+            width: 0;
+            height: 0;
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-bottom: 100px solid #f4e4bc;
+            position: absolute;
+            top: -98px;
+            left: 0;
+            border-radius: 8px 8px 0 0;
+            transition: transform 0.3s ease;
+        }
+
+        .envelope:hover .envelope-flap {
+            transform: rotateX(-15deg);
+        }
+
+        .envelope-decoration {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3rem;
+            color: #d4af37;
+            opacity: 0.7;
+        }
+
+        .cover-title {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2rem;
+            color: #8B4B6B;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .teacher-name {
+            color: #d4af37;
+            font-weight: 600;
+        }
+
+        .open-button {
+            background: linear-gradient(145deg, #8B4B6B, #a55a7a);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-family: 'Dancing Script', cursive;
+            border-radius: 25px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(139, 75, 107, 0.3);
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .open-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(139, 75, 107, 0.4);
+        }
+
+        .open-button:active {
+            transform: translateY(0);
+        }
+
+        /* Tampilan Isi Kartu */
+        .card-container {
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.8s ease-in-out;
+            max-width: 600px;
+            width: 90%;
+            pointer-events: none;
+        }
+
+        .card-container.visible {
+            opacity: 1;
+            transform: scale(1);
+            pointer-events: auto;
+        }
+
+        .greeting-card {
+            background: linear-gradient(145deg, #ffffff, #fefefe);
+            padding: 3rem;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .greeting-card::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            width: 60px;
+            height: 60px;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M20 30 Q30 10, 50 20 Q70 10, 80 30 Q70 50, 50 40 Q30 50, 20 30" fill="%23f4e4bc" opacity="0.6"/></svg>') no-repeat;
+            opacity: 0.3;
+        }
+
+        .greeting-card::after {
+            content: '';
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            width: 80px;
+            height: 80px;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="30" cy="30" r="15" fill="none" stroke="%23d4af37" stroke-width="2" opacity="0.4"/><circle cx="70" cy="70" r="10" fill="%23f4e4bc" opacity="0.5"/></svg>') no-repeat;
+        }
+
+        .card-header {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.2rem;
+            color: #8B4B6B;
+            text-align: center;
+            margin-bottom: 2rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .card-content {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #444;
+            text-align: justify;
+            margin-bottom: 2rem;
+            text-indent: 2rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .highlight-name {
+            color: #8B4B6B;
+            font-weight: 600;
+        }
+
+        .card-footer {
+            text-align: right;
+            position: relative;
+            z-index: 2;
+        }
+
+        .closing-text {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.5rem;
+            color: #8B4B6B;
+            margin-bottom: 10px;
+        }
+
+        .signature {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.2rem;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .music-indicator {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(139, 75, 107, 0.9);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            z-index: 1000;
+        }
+
+        .music-indicator.visible {
+            opacity: 1;
+        }
+
+        .music-note {
+            display: inline-block;
+            animation: musicFloat 2s ease-in-out infinite;
+            margin-right: 5px;
+        }
+
+        @keyframes musicFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+
+        /* Responsif */
+        @media (max-width: 768px) {
+            .envelope {
+                width: 250px;
+                height: 170px;
+            }
+
+            .envelope-flap {
+                border-left-width: 125px;
+                border-right-width: 125px;
+                border-bottom-width: 85px;
+                top: -83px;
+            }
+
+            .cover-title {
+                font-size: 1.7rem;
+            }
+
+            .greeting-card {
+                padding: 2rem;
+            }
+
+            .card-header {
+                font-size: 1.8rem;
+            }
+
+            .card-content {
+                font-size: 1rem;
+                text-indent: 1.5rem;
+            }
+
+            .closing-text {
+                font-size: 1.3rem;
+            }
+
+            .signature {
+                font-size: 1.1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .envelope {
+                width: 200px;
+                height: 140px;
+            }
+
+            .envelope-flap {
+                border-left-width: 100px;
+                border-right-width: 100px;
+                border-bottom-width: 70px;
+                top: -68px;
+            }
+
+            .greeting-card {
+                padding: 1.5rem;
+            }
+
+            .card-content {
+                text-indent: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Tampilan Sampul -->
+    <div class="cover-container" id="coverContainer">
+        <h1 class="cover-title">
+            Untuk Ibu <span class="teacher-name">Yanti Damayanti, S.Pd</span><br>
+            yang Terhormat
+        </h1>
+        
+        <div class="envelope" id="envelope">
+            <div class="envelope-body">
+                <div class="envelope-decoration">💌</div>
+            </div>
+            <div class="envelope-flap"></div>
+        </div>
+        
+        <button class="open-button" id="openButton">
+            ✨ Klik untuk Membuka ✨
+        </button>
+    </div>
+
+    <!-- Tampilan Isi Kartu -->
+    <div class="card-container" id="cardContainer">
+        <div class="greeting-card">
+            <h2 class="card-header">Terima Kasih yang Sebesar-besarnya</h2>
+            
+            <p class="card-content">
+                kepada Ibu Wali Kelas tercinta, <span class="highlight-name">Yanti Damayanti, S.Pd</span>. Selama ini Ibu sudah dengan sabar membimbing, mendampingi, dan memahami kami meskipun sikap kami sering merepotkan. Ibu selalu memberi yang terbaik untuk kami tanpa lelah, mengarahkan agar kami menjadi pribadi yang lebih baik, serta mengajarkan arti tanggung jawab dan kebersamaan. Bagi kami, Ibu bukan hanya wali kelas, tapi juga seperti orang tua kedua yang selalu peduli dan menyayangi. Semoga kebaikan dan ketulusan ibu dibalas dengan keberkahan dan kebahagiaan yang melimpah.
+            </p>
+            
+            <div class="card-footer">
+                <p class="closing-text">Dengan tulus,</p>
+                <p class="signature">Dari: Marsa, Lingga, Nazmi, Nopita, Ryanti</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Indikator Musik -->
+    <div class="music-indicator" id="musicIndicator">
+        <span class="music-note">🎵</span>
+        <span>Musik sedang diputar</span>
+    </div>
+
+    <!-- Audio Player -->
+    <audio id="audioPlayer" loop>
+        <source src="https://www.bensound.com/bensound-music/bensound-memories.mp3" type="audio/mpeg">
+        <source src="https://www.soundjay.com/misc/sounds/magic-chime-02.wav" type="audio/wav">
+        <!-- Placeholder untuk musik instrumental yang menyentuh -->
+    </audio>
+
+    <script>
+        // Ambil elemen-elemen yang diperlukan
+        const coverContainer = document.getElementById('coverContainer');
+        const cardContainer = document.getElementById('cardContainer');
+        const openButton = document.getElementById('openButton');
+        const envelope = document.getElementById('envelope');
+        const audioPlayer = document.getElementById('audioPlayer');
+        const musicIndicator = document.getElementById('musicIndicator');
+
+        // Fungsi untuk membuka kartu
+        function openCard() {
+            // Sembunyikan sampul dengan animasi
+            coverContainer.classList.add('hidden');
+            
+            // Tampilkan isi kartu setelah delay
+            setTimeout(() => {
+                cardContainer.classList.add('visible');
+                
+                // Putar musik
+                audioPlayer.play().then(() => {
+                    // Tampilkan indikator musik jika berhasil
+                    musicIndicator.classList.add('visible');
+                }).catch(error => {
+                    console.log('Musik tidak dapat diputar otomatis:', error);
+                    // Musik mungkin diblokir browser, tapi tetap tampilkan kartu
+                });
+            }, 400);
+        }
+
+        // Event listener untuk tombol buka
+        openButton.addEventListener('click', openCard);
+
+        // Event listener untuk klik pada amplop
+        envelope.addEventListener('click', openCard);
+
+        // Efek hover pada amplop
+        envelope.addEventListener('mouseenter', function() {
+            this.style.transform = 'scale(1.05) rotateY(5deg)';
+        });
+
+        envelope.addEventListener('mouseleave', function() {
+            this.style.transform = 'scale(1) rotateY(0deg)';
+        });
+
+        // Animasi loading halaman
+        window.addEventListener('load', function() {
+            document.body.style.opacity = '0';
+            document.body.style.transition = 'opacity 0.5s ease-in-out';
+            
+            setTimeout(() => {
+                document.body.style.opacity = '1';
+            }, 100);
+        });
+
+        // Kontrol volume musik (opsional)
+        audioPlayer.volume = 0.6;
+
+        // Event listener untuk mengontrol indikator musik
+        audioPlayer.addEventListener('ended', function() {
+            musicIndicator.classList.remove('visible');
+        });
+
+        audioPlayer.addEventListener('pause', function() {
+            musicIndicator.classList.remove('visible');
+        });
+
+        audioPlayer.addEventListener('play', function() {
+            musicIndicator.classList.add('visible');
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'986fecc8b3a11333',t:'MTc1OTE5NTUxMS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+  </html><!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kartu Ucapan Digital untuk Wali Kelas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;600&family=Lora:wght@400;500&family=Great+Vibes&display=swap" rel="stylesheet">
+    <style>
+        body {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Lora', serif;
+            background: linear-gradient(135deg, #FDF5E6 0%, #F0F8FF 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        /* Tampilan Sampul */
+        .cover-container {
+            text-align: center;
+            opacity: 1;
+            transition: all 0.8s ease-in-out;
+        }
+
+        .cover-container.hidden {
+            opacity: 0;
+            transform: scale(0.8);
+            pointer-events: none;
+        }
+
+        .envelope {
+            width: 300px;
+            height: 200px;
+            margin: 0 auto 30px;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .envelope:hover {
+            transform: scale(1.05);
+        }
+
+        .envelope-body {
+            width: 100%;
+            height: 140px;
+            background: linear-gradient(145deg, #ffffff, #f8f8f8);
+            border: 2px solid #d4af37;
+            border-radius: 8px;
+            position: relative;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .envelope-flap {
+            width: 0;
+            height: 0;
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-bottom: 100px solid #f4e4bc;
+            position: absolute;
+            top: -98px;
+            left: 0;
+            border-radius: 8px 8px 0 0;
+            transition: transform 0.3s ease;
+        }
+
+        .envelope:hover .envelope-flap {
+            transform: rotateX(-15deg);
+        }
+
+        .envelope-decoration {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3rem;
+            color: #d4af37;
+            opacity: 0.7;
+        }
+
+        .cover-title {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2rem;
+            color: #8B4B6B;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .teacher-name {
+            color: #d4af37;
+            font-weight: 600;
+        }
+
+        .open-button {
+            background: linear-gradient(145deg, #8B4B6B, #a55a7a);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-family: 'Dancing Script', cursive;
+            border-radius: 25px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(139, 75, 107, 0.3);
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .open-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(139, 75, 107, 0.4);
+        }
+
+        .open-button:active {
+            transform: translateY(0);
+        }
+
+        /* Tampilan Isi Kartu */
+        .card-container {
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.8s ease-in-out;
+            max-width: 600px;
+            width: 90%;
+            pointer-events: none;
+        }
+
+        .card-container.visible {
+            opacity: 1;
+            transform: scale(1);
+            pointer-events: auto;
+        }
+
+        .greeting-card {
+            background: linear-gradient(145deg, #ffffff, #fefefe);
+            padding: 3rem;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .greeting-card::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            width: 60px;
+            height: 60px;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M20 30 Q30 10, 50 20 Q70 10, 80 30 Q70 50, 50 40 Q30 50, 20 30" fill="%23f4e4bc" opacity="0.6"/></svg>') no-repeat;
+            opacity: 0.3;
+        }
+
+        .greeting-card::after {
+            content: '';
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            width: 80px;
+            height: 80px;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="30" cy="30" r="15" fill="none" stroke="%23d4af37" stroke-width="2" opacity="0.4"/><circle cx="70" cy="70" r="10" fill="%23f4e4bc" opacity="0.5"/></svg>') no-repeat;
+        }
+
+        .card-header {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.2rem;
+            color: #8B4B6B;
+            text-align: center;
+            margin-bottom: 2rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .card-content {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #444;
+            text-align: justify;
+            margin-bottom: 2rem;
+            text-indent: 2rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .highlight-name {
+            color: #8B4B6B;
+            font-weight: 600;
+        }
+
+        .card-footer {
+            text-align: right;
+            position: relative;
+            z-index: 2;
+        }
+
+        .closing-text {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.5rem;
+            color: #8B4B6B;
+            margin-bottom: 10px;
+        }
+
+        .signature {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.2rem;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .music-indicator {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(139, 75, 107, 0.9);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            z-index: 1000;
+        }
+
+        .music-indicator.visible {
+            opacity: 1;
+        }
+
+        .music-note {
+            display: inline-block;
+            animation: musicFloat 2s ease-in-out infinite;
+            margin-right: 5px;
+        }
+
+        @keyframes musicFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+
+        /* Responsif */
+        @media (max-width: 768px) {
+            .envelope {
+                width: 250px;
+                height: 170px;
+            }
+
+            .envelope-flap {
+                border-left-width: 125px;
+                border-right-width: 125px;
+                border-bottom-width: 85px;
+                top: -83px;
+            }
+
+            .cover-title {
+                font-size: 1.7rem;
+            }
+
+            .greeting-card {
+                padding: 2rem;
+            }
+
+            .card-header {
+                font-size: 1.8rem;
+            }
+
+            .card-content {
+                font-size: 1rem;
+                text-indent: 1.5rem;
+            }
+
+            .closing-text {
+                font-size: 1.3rem;
+            }
+
+            .signature {
+                font-size: 1.1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .envelope {
+                width: 200px;
+                height: 140px;
+            }
+
+            .envelope-flap {
+                border-left-width: 100px;
+                border-right-width: 100px;
+                border-bottom-width: 70px;
+                top: -68px;
+            }
+
+            .greeting-card {
+                padding: 1.5rem;
+            }
+
+            .card-content {
+                text-indent: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Tampilan Sampul -->
+    <div class="cover-container" id="coverContainer">
+        <h1 class="cover-title">
+            Untuk Ibu <span class="teacher-name">Yanti Damayanti, S.Pd</span><br>
+            yang Terhormat
+        </h1>
+        
+        <div class="envelope" id="envelope">
+            <div class="envelope-body">
+                <div class="envelope-decoration">💌</div>
+            </div>
+            <div class="envelope-flap"></div>
+        </div>
+        
+        <button class="open-button" id="openButton">
+            ✨ Klik untuk Membuka ✨
+        </button>
+    </div>
+
+    <!-- Tampilan Isi Kartu -->
+    <div class="card-container" id="cardContainer">
+        <div class="greeting-card">
+            <h2 class="card-header">Terima Kasih yang Sebesar-besarnya</h2>
+            
+            <p class="card-content">
+                kepada Ibu Wali Kelas tercinta, <span class="highlight-name">Yanti Damayanti, S.Pd</span>. Selama ini Ibu sudah dengan sabar membimbing, mendampingi, dan memahami kami meskipun sikap kami sering merepotkan. Ibu selalu memberi yang terbaik untuk kami tanpa lelah, mengarahkan agar kami menjadi pribadi yang lebih baik, serta mengajarkan arti tanggung jawab dan kebersamaan. Bagi kami, Ibu bukan hanya wali kelas, tapi juga seperti orang tua kedua yang selalu peduli dan menyayangi. Semoga kebaikan dan ketulusan ibu dibalas dengan keberkahan dan kebahagiaan yang melimpah.
+            </p>
+            
+            <div class="card-footer">
+                <p class="closing-text">Dengan tulus,</p>
+                <p class="signature">Dari: Marsa, Lingga, Nazmi, Nopita, Ryanti</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Indikator Musik -->
+    <div class="music-indicator" id="musicIndicator">
+        <span class="music-note">🎵</span>
+        <span>Musik sedang diputar</span>
+    </div>
+
+    <!-- Audio Player -->
+    <audio id="audioPlayer" loop>
+        <source src="https://www.bensound.com/bensound-music/bensound-memories.mp3" type="audio/mpeg">
+        <source src="https://www.soundjay.com/misc/sounds/magic-chime-02.wav" type="audio/wav">
+        <!-- Placeholder untuk musik instrumental yang menyentuh -->
+    </audio>
+
+    <script>
+        // Ambil elemen-elemen yang diperlukan
+        const coverContainer = document.getElementById('coverContainer');
+        const cardContainer = document.getElementById('cardContainer');
+        const openButton = document.getElementById('openButton');
+        const envelope = document.getElementById('envelope');
+        const audioPlayer = document.getElementById('audioPlayer');
+        const musicIndicator = document.getElementById('musicIndicator');
+
+        // Fungsi untuk membuka kartu
+        function openCard() {
+            // Sembunyikan sampul dengan animasi
+            coverContainer.classList.add('hidden');
+            
+            // Tampilkan isi kartu setelah delay
+            setTimeout(() => {
+                cardContainer.classList.add('visible');
+                
+                // Putar musik
+                audioPlayer.play().then(() => {
+                    // Tampilkan indikator musik jika berhasil
+                    musicIndicator.classList.add('visible');
+                }).catch(error => {
+                    console.log('Musik tidak dapat diputar otomatis:', error);
+                    // Musik mungkin diblokir browser, tapi tetap tampilkan kartu
+                });
+            }, 400);
+        }
+
+        // Event listener untuk tombol buka
+        openButton.addEventListener('click', openCard);
+
+        // Event listener untuk klik pada amplop
+        envelope.addEventListener('click', openCard);
+
+        // Efek hover pada amplop
+        envelope.addEventListener('mouseenter', function() {
+            this.style.transform = 'scale(1.05) rotateY(5deg)';
+        });
+
+        envelope.addEventListener('mouseleave', function() {
+            this.style.transform = 'scale(1) rotateY(0deg)';
+        });
+
+        // Animasi loading halaman
+        window.addEventListener('load', function() {
+            document.body.style.opacity = '0';
+            document.body.style.transition = 'opacity 0.5s ease-in-out';
+            
+            setTimeout(() => {
+                document.body.style.opacity = '1';
+            }, 100);
+        });
+
+        // Kontrol volume musik (opsional)
+        audioPlayer.volume = 0.6;
+
+        // Event listener untuk mengontrol indikator musik
+        audioPlayer.addEventListener('ended', function() {
+            musicIndicator.classList.remove('visible');
+        });
+
+        audioPlayer.addEventListener('pause', function() {
+            musicIndicator.classList.remove('visible');
+        });
+
+        audioPlayer.addEventListener('play', function() {
+            musicIndicator.classList.add('visible');
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'986fecc8b3a11333',t:'MTc1OTE5NTUxMS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+  </html>
